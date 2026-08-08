@@ -1,1 +1,2 @@
-# PaperPluginTemplate
+# SlimefunWorldLimiter
+限制粘液物品在特定世界的使用

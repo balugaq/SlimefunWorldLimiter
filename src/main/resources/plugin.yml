@@ -1,7 +1,17 @@
-name: CHANGEME
+name: SlimefunWorldLimiter
 author: balugaq
-description: This is a plugin
-main: com.balugaq.changeme.implementation.Main
-website: https://github.com/balugaq/CHANGEME
+description: This is a plugin that limits the Slimefun items interactions
+main: com.balugaq.swl.implementation.SlimefunWorldLimiter
+website: https://github.com/balugaq/SlimefunWorldLimiter
 version: ${project.version}
 api-version: 1.20
+depend: [Slimefun]
+commands:
+  sfwl:
+    description: 重载 SlimefunWorldLimiter 配置
+    usage: /sfwl reload
+    permission: slimefunworldlimiter.reload
+permissions:
+  slimefunworldlimiter.reload:
+    description: 允许重载配置
+    default: op

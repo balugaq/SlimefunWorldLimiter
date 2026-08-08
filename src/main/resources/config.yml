@@ -1,0 +1,12 @@
+# SlimefunWorldLimiter 配置文件
+
+enabled: false
+
+# 在此列表中添加你想禁用粘液科技物品的世界名称
+allowed-worlds:
+  - "world"
+  - "world_nether"
+  - "world_the_end"
+
+# 阻止使用时发送的消息
+message: "&c&l⚠ &c你无法在这个世界使用粘液科技物品!"
