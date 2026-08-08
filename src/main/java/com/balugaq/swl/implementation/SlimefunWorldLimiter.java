@@ -67,7 +67,7 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
     }
 
     private boolean enabled;
-    private List<String> worlds;
+    private List<String> allowedWorlds;
     private String msg;
 
     /**
@@ -88,7 +88,7 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
         saveDefaultConfig();
         this.configManager = new ConfigManager(this);
         this.enabled = getConfig().getBoolean("enabled");
-        this.worlds = getConfig().getStringList("allowed-worlds");
+        this.allowedWorlds = getConfig().getStringList("allowed-worlds");
         this.msg = getConfig().getString("message");
 
         getCommand("sfwl").setExecutor(this);
@@ -120,7 +120,7 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
         if (!enabled) {
             return;
         }
-        if (worlds.contains(player.getWorld().getName()) && SlimefunItem.getByItem(item) != null) {
+        if (!allowedWorlds.contains(player.getWorld().getName()) && SlimefunItem.getByItem(item) != null) {
             player.sendMessage(ChatColors.color(msg));
             event.setCancelled(true);
         }
