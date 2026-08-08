@@ -1,6 +1,6 @@
 name: SlimefunWorldLimiter
 author: balugaq
-description: This is a plugin that limits the Slimefun items interactions
+description: 仅允许粘液物品在特定世界能使用
 main: com.balugaq.swl.implementation.SlimefunWorldLimiter
 website: https://github.com/balugaq/SlimefunWorldLimiter
 version: ${project.version}
