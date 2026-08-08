@@ -1,6 +1,10 @@
 package com.balugaq.swl.implementation;
 
 import io.github.thebusybiscuit.slimefun4.api.SlimefunAddon;
+import io.github.thebusybiscuit.slimefun4.api.events.ExplosiveToolBreakBlocksEvent;
+import io.github.thebusybiscuit.slimefun4.api.events.PlayerRightClickEvent;
+import io.github.thebusybiscuit.slimefun4.api.events.SlimefunGuideOpenEvent;
+import io.github.thebusybiscuit.slimefun4.api.events.WaypointCreateEvent;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.common.ChatColors;
 import lombok.Getter;
@@ -8,15 +12,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
+import org.bukkit.event.*;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -125,13 +128,27 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
         return MessageFormat.format("https://github.com/{0}/{1}/issues/", this.username, this.repo);
     }
 
-    public void checkBlockedWorld(Cancellable event, Player player, @Nullable ItemStack item) {
-        if (!enabledConfig) {
-            return;
-        }
-        if (!allowedWorlds.contains(player.getWorld().getName()) && SlimefunItem.getByItem(item) != null) {
-            player.sendMessage(ChatColors.color(msg));
-            event.setCancelled(true);
+    public boolean isBlockedWorld(@NotNull HumanEntity player) {
+        return !allowedWorlds.contains(player.getWorld().getName());
+    }
+
+    public void sendMessage(@NotNull HumanEntity player) {
+        player.sendMessage(ChatColors.color(msg));
+    }
+
+    public void checkBlockedWorld(Event event, HumanEntity player, @Nullable ItemStack item) {
+        if (!enabledConfig) return;
+        if (isBlockedWorld(player)) {
+            if (SlimefunItem.getByItem(item) != null || SlimefunItem.getByItem(player.getInventory().getItemInMainHand()) != null) {
+                sendMessage(player);
+                if (event instanceof Cancellable c) {
+                    c.setCancelled(true);
+                } else if (event instanceof PlayerRightClickEvent e) {
+                    e.cancel();
+                } else {
+                    getLogger().warning("无法拦截事件: " + event.getEventName());
+                }
+            }
         }
     }
 
@@ -141,8 +158,43 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(PlayerInteractEntityEvent event) {
+        checkBlockedWorld(event, event.getPlayer(), null);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(PlayerInteractAtEntityEvent event) {
+        checkBlockedWorld(event, event.getPlayer(), null);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(PlayerBucketEntityEvent event) {
+        checkBlockedWorld(event, event.getPlayer(), event.getOriginalBucket());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(PlayerBucketEmptyEvent event) {
+        checkBlockedWorld(event, event.getPlayer(), event.getItemStack());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(PlayerBucketFillEvent event) {
+        checkBlockedWorld(event, event.getPlayer(), event.getItemStack());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onEvent(BlockPlaceEvent event) {
         checkBlockedWorld(event, event.getPlayer(), event.getItemInHand());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(PlayerRightClickEvent event) {
+        checkBlockedWorld(event, event.getPlayer(), event.getItem());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(BlockBreakEvent event) {
+        checkBlockedWorld(event, event.getPlayer(), null);
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -155,5 +207,27 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
         if (event.getDamager() instanceof Player player) {
             checkBlockedWorld(event, player, null);
         }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(InventoryClickEvent event) {
+        checkBlockedWorld(event, event.getWhoClicked(), event.getCurrentItem());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(ExplosiveToolBreakBlocksEvent event) {
+        checkBlockedWorld(event, event.getPlayer(), event.getItemInHand());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(SlimefunGuideOpenEvent event) {
+        if (isBlockedWorld(event.getPlayer())) {
+            sendMessage(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEvent(WaypointCreateEvent event) {
+        checkBlockedWorld(event, event.getPlayer(), null);
     }
 }
