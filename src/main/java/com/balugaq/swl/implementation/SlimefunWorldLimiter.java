@@ -4,6 +4,7 @@ import io.github.thebusybiscuit.slimefun4.api.SlimefunAddon;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.common.ChatColors;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -91,6 +92,7 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
         this.enabledConfig = getConfig().getBoolean("enabled");
         this.allowedWorlds = getConfig().getStringList("allowed-worlds");
         this.msg = getConfig().getString("message");
+        Bukkit.getPluginManager().registerEvents(this, this);
 
         getCommand("sfwl").setExecutor(this);
 
