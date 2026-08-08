@@ -2,7 +2,7 @@
 
 enabled: false
 
-# 在此列表中添加你想禁用粘液科技物品的世界名称
+# 在此列表中添加你想允许玩家使用粘液科技物品的世界名称
 allowed-worlds:
   - "world"
   - "world_nether"
