@@ -1,5 +1,6 @@
 package com.balugaq.swl.implementation;
 
+import io.github.thebusybiscuit.slimefun4.api.SlimefunAddon;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.common.ChatColors;
 import lombok.Getter;
@@ -24,7 +25,7 @@ import java.text.MessageFormat;
 import java.util.List;
 
 @Getter
-public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExecutor {
+public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExecutor, SlimefunAddon {
     @Getter
     private static SlimefunWorldLimiter instance;
     @Getter
@@ -66,7 +67,7 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
         return getInstance().configManager;
     }
 
-    private boolean enabled;
+    private boolean enabledConfig;
     private List<String> allowedWorlds;
     private String msg;
 
@@ -87,7 +88,7 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
         getLogger().info("正在加载配置文件...");
         saveDefaultConfig();
         this.configManager = new ConfigManager(this);
-        this.enabled = getConfig().getBoolean("enabled");
+        this.enabledConfig = getConfig().getBoolean("enabled");
         this.allowedWorlds = getConfig().getStringList("allowed-worlds");
         this.msg = getConfig().getString("message");
 
@@ -100,10 +101,16 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
     public void onDisable() {
         this.configManager = null;
 
+        this.enabledConfig = false;
         getLogger().info("成功禁用 " + getName());
 
         // Clear instance
         instance = null;
+    }
+
+    @Override
+    public @NotNull JavaPlugin getJavaPlugin() {
+        return this;
     }
 
     /**
@@ -117,7 +124,7 @@ public class SlimefunWorldLimiter extends JavaPlugin implements Listener, TabExe
     }
 
     public void checkBlockedWorld(Cancellable event, Player player, @Nullable ItemStack item) {
-        if (!enabled) {
+        if (!enabledConfig) {
             return;
         }
         if (!allowedWorlds.contains(player.getWorld().getName()) && SlimefunItem.getByItem(item) != null) {
